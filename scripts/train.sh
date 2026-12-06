@@ -5,7 +5,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 CORPUS="${1:-$ROOT/data/sample.txt}"
 EPOCHS="${2:-20}"
 LR="${3:-0.03}"
-OUT="$HOME/Documents/N-Series-Training"
+OUT="$HOME/Documents/N-Series-Training/models"
 
 case "$CORPUS" in
   /*) ;;
