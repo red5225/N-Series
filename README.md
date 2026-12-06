@@ -1,16 +1,17 @@
 # N-Series
 
-N-0.0.1-0001-0.1M is the first fully custom, from-scratch CPU language-model prototype. It does not load Qwen weights and does not use PyTorch.
+N-0.0.1-0001-0.1M is the first from-scratch CPU language-model prototype. It does not load Qwen weights and does not use PyTorch.
 
 ## Initial architecture
 
-A byte-level causal next-token model with learned token embeddings, a fixed context window, a tanh hidden layer, and a 256-way softmax output. This is a deliberately small first milestone, not yet a Transformer. Every parameter starts randomly and learns from your local text corpus.
+A byte-level causal next-token model with learned token embeddings, a fixed context window, one tanh hidden layer, and a 256-way softmax output. This is a deliberately small first milestone, not yet a Transformer. Parameters start randomly and learn from your local text corpus.
 
 ## Requirements
 
 - macOS 12 Monterey or newer
-- Xcode Command Line Tools (`xcode-select --install`)
-- CMake 3.16+
+- Apple Command Line Tools (install with `xcode-select --install`)
+- Apple's `clang++` compiler
+- No Homebrew, CMake, PyTorch, or external ML framework required
 
 ## Build on your Mac
 
@@ -24,23 +25,32 @@ sh scripts/build.sh
 sh scripts/train.sh data/sample.txt
 ```
 
-Or directly:
+Training outputs, including the checkpoint `n_series.chk`, are written to:
 
-```sh
-./build/n_series train data/sample.txt 20 0.03
+```
+~/Documents/N-Series-Training
 ```
 
-Arguments are corpus path, epochs, and learning rate. The model writes `n_series.chk` in the current directory.
+You can pass a different corpus, epoch count, and learning rate:
+
+```sh
+sh scripts/train.sh /path/to/corpus.txt 20 0.03
+```
 
 ## Generate
 
+After training, run:
+
 ```sh
-./build/n_series generate n_series.chk "Once upon a time" 300
+cd ~/Documents/N-Series-Training
+/path/to/N-Series/build/n_series generate n_series.chk "Once upon a time" 300
 ```
+
+Replace `/path/to/N-Series` with the folder where you cloned this repository.
 
 ## Performance
 
-The release build uses `-O3 -march=native` on macOS and optional OpenMP when available. It has no external ML framework dependencies and trains on the Intel CPU. This first implementation is a compact MLP language model, not a Transformer and not a Qwen reproduction. Keep initial corpora small; this prototype is for validating the training pipeline.
+The release build uses `-O3 -march=native` and Apple's Clang compiler. It has no external ML framework dependencies and trains on the Intel CPU. This first implementation is a compact MLP language model, not a Transformer or a Qwen reproduction. Keep the initial corpus small while validating the training pipeline.
 
 ## Roadmap
 
