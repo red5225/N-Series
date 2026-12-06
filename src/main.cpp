@@ -89,7 +89,8 @@ int main(int argc,char** argv) {
         if(argc<3){std::cerr<<"Missing corpus path\n";return 2;}
         auto data=readBytes(argv[2]); if(data.size()<CTX+2){std::cerr<<"Corpus too small or unreadable\n";return 1;}
         int epochs=argc>3?std::max(1,std::stoi(argv[3])):20; float lr=argc>4?std::stof(argv[4]):0.03f;
-        { std::ifstream ck("n_series.chk",std::ios::binary); if(ck){ ck.close(); if(!model.load("n_series.chk")){std::cerr<<"Existing checkpoint is incompatible or damaged; refusing to overwrite it.\\n";return 1;} std::cout<<"Resuming from existing n_series.chk\\n"; } else std::cout<<"Starting a new model\\n"; }\n        for(int ep=1;ep<=epochs;ep++){double loss=0;size_t n=0;for(size_t p=CTX;p<data.size();p++){loss+=model.step(data,p,lr);n++;}
+        { std::ifstream ck("n_series.chk",std::ios::binary); if(ck){ ck.close(); if(!model.load("n_series.chk")){std::cerr<<"Existing checkpoint is incompatible or damaged; refusing to overwrite it.\\n";return 1;} std::cout<<"Resuming from existing n_series.chk\\n"; } else std::cout<<"Starting a new model\\n"; }
+        for(int ep=1;ep<=epochs;ep++){double loss=0;size_t n=0;for(size_t p=CTX;p<data.size();p++){loss+=model.step(data,p,lr);n++;}
             std::cout<<"epoch "<<ep<<"/"<<epochs<<" loss "<<std::fixed<<std::setprecision(4)<<loss/n<<"\n";}
         if(!model.save("n_series.chk")){std::cerr<<"Could not save checkpoint\n";return 1;}
         std::cout<<"saved n_series.chk\n";
