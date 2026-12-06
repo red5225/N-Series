@@ -4,7 +4,7 @@ N-0.0.1-0001-0.1M is the first fully custom, from-scratch CPU language-model pro
 
 ## Initial architecture
 
-A byte-level causal next-token model with learned token embeddings, a fixed context window, a tanh hidden layer, and a 256-way softmax output. This is a deliberately small first milestone, not yet a Transformer. It initializes every parameter randomly and learns only from the local text corpus.
+A byte-level causal next-token model with learned token embeddings, a fixed context window, a tanh hidden layer, and a 256-way softmax output. This is a deliberately small first milestone, not yet a Transformer. Every parameter starts randomly and learns from your local text corpus.
 
 ## Requirements
 
@@ -12,16 +12,16 @@ A byte-level causal next-token model with learned token embeddings, a fixed cont
 - Xcode Command Line Tools (`xcode-select --install`)
 - CMake 3.16+
 
-## Build
+## Build on your Mac
 
 ```sh
-./scripts/build.sh
+sh scripts/build.sh
 ```
 
-## Train
+## Train locally
 
 ```sh
-./scripts/train.sh data/sample.txt
+sh scripts/train.sh data/sample.txt
 ```
 
 Or directly:
@@ -38,9 +38,9 @@ Arguments are corpus path, epochs, and learning rate. The model writes `n_series
 ./build/n_series generate n_series.chk "Once upon a time" 300
 ```
 
-## Performance notes
+## Performance
 
-The build uses native CPU optimization (`-O3 -march=native`) and optional OpenMP when available. Training is intentionally dependency-free and CPU-compatible with Intel Macs. Start with small plain-text corpora. Larger corpora and wider models will require substantially more time and memory.
+The release build uses `-O3 -march=native` on macOS and optional OpenMP when available. It has no external ML framework dependencies and trains on the Intel CPU. This first implementation is a compact MLP language model, not a Transformer and not a Qwen reproduction. Keep initial corpora small; this prototype is for validating the training pipeline.
 
 ## Roadmap
 
@@ -49,7 +49,5 @@ The build uses native CPU optimization (`-O3 -march=native`) and optional OpenMP
 - [x] Checkpoint save/load and text generation
 - [ ] Mini-batch gradient accumulation
 - [ ] Multi-layer causal Transformer
-- [ ] Efficient matrix kernels using Apple's Accelerate framework
+- [ ] Accelerate-backed matrix kernels
 - [ ] Validation split, metrics, and resumable training
-
-This first prototype is a compact neural language model, not a Qwen reproduction.
