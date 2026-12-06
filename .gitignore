@@ -1,0 +1,4 @@
+build/
+*.chk
+.DS_Store
+*.o
