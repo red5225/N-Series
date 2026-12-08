@@ -1,21 +1,30 @@
-name: macOS build
+name: Build and test
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 jobs:
-  build-intel-macos:
-    runs-on: macos-13
+  macos:
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Upload binary
-        uses: actions/upload-artifact@v4
-        with:
-          name: n-series-macos-intel
-          path: build/n_series
+        run: sh scripts/build.sh
+      - name: Native tests
+        run: ./build/nseries self-test
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+      - name: Build
+        run: CC=clang CXX=clang++ sh scripts/build.sh
+      - name: Native tests
+        run: ./build/nseries self-test
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v

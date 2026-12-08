@@ -1,4 +1,10 @@
 build/
-*.chk
-.DS_Store
 *.o
+*.a
+*.so
+*.dylib
+__pycache__/
+*.py[cod]
+.DS_Store
+*.nseries
+*.checkpoint

@@ -1,1 +1,41 @@
-# N-Series\n\nN-0.0.1-0001-0.1M is the first from-scratch byte-level CPU language-model prototype. It is a small MLP, not a Transformer and not a Qwen reproduction. No PyTorch or external ML framework is used.\n\n## Build\nOn macOS 12 or newer, install Apple Command Line Tools with `xcode-select --install`, then:\n```sh\ncd ~/N-Series\nSDKROOT=\"$(xcrun --show-sdk-path)\" sh scripts/build.sh\n```\n\n## Continue training\n```sh\nsh scripts/train.sh data/sample.txt 5 0.03\n```\nThe trainer loads and continues from `~/Documents/N-Series-Training/models/n_series.chk` when that compatible checkpoint exists. If it does not exist, training starts a new model. If it is damaged or incompatible, training stops instead of overwriting it. The epoch count is the number of additional passes.\n\n## Generate\n```sh\ncd ~/N-Series\n./build/n_series generate ~/Documents/N-Series-Training/models/n_series.chk \"Once upon a time\" 200\n```\n\nThis is a minimal CPU prototype. The sample corpus is only a smoke test; useful language behavior requires a larger, legally obtained text corpus. Keep corpora small while testing on the Intel Mac.\n
+# N-Series
+
+An independent from-scratch CPU language-model research project targeting Intel Macs and macOS Monterey.
+
+**Current status:** native tensor primitives, causal multi-head attention reference kernel, and Python byte-level data tools. This is not yet a trained language model. Reverse-mode autodiff and the learned transformer/training loop are the next milestones.
+
+## Principles
+- No PyTorch, TensorFlow, pretrained weights, or copied model implementations.
+- Python handles data preparation and experiment orchestration.
+- C provides low-level memory helpers; C++17 implements numerical kernels.
+- Portable scalar CPU implementation first; SIMD only after correctness tests.
+- Small reproducible experiments suitable for a memory-constrained Intel Mac.
+
+## Build on macOS
+Install Apple's Command Line Tools (the full Xcode application is not required).
+
+    git clone https://github.com/red5225/N-Series.git
+    cd N-Series
+    sh scripts/build.sh
+    ./build/nseries self-test
+
+Python 3.9+ is used for the standard-library-only data utilities.
+
+    python3 python/data_tools.py inspect data/sample.txt
+    python3 -m unittest discover -s tests -v
+
+## Native commands
+- nseries self-test: verifies tensor operations and causal masking.
+- nseries inspect <text-file>: reports byte and token counts.
+
+## Roadmap
+1. [x] C allocation helpers and C++ tensor primitives.
+2. [x] Causal multi-head attention reference kernel.
+3. [x] Byte-level tokenizer and next-token dataset utilities.
+4. [ ] Reverse-mode automatic differentiation.
+5. [ ] Learned embeddings and transformer block.
+6. [ ] Cross-entropy, AdamW, and gradient checks.
+7. [ ] End-to-end next-token training and checkpoints.
+8. [ ] Sampling, evaluation, and model export.
+
+See docs/architecture.md for the design and implementation plan.
